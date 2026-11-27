@@ -36,18 +36,18 @@ export function createContextMenuManager({
                 const onlyId = chats[0].id;
                 await createMenuAsync(chromeApi, { id: `save-text-tg_${onlyId}`, title: 'Send Selection', contexts: ['selection'] });
                 await createMenuAsync(chromeApi, { id: `save-page-tg_${onlyId}`, title: 'Send Page URL', contexts: ['page'] });
-                await createMenuAsync(chromeApi, { id: `save-media-tg_${onlyId}`, title: 'Send Media', contexts: ['image', 'video'] });
+                await createMenuAsync(chromeApi, { id: `save-media-tg_${onlyId}`, title: 'Send Image', contexts: ['image'] });
                 return;
             }
 
             await createMenuAsync(chromeApi, { id: 'save-text-tg-parent', title: 'Send Selection...', contexts: ['selection'] });
             await createMenuAsync(chromeApi, { id: 'save-page-tg-parent', title: 'Send Page URL...', contexts: ['page'] });
-            await createMenuAsync(chromeApi, { id: 'save-media-tg-parent', title: 'Send Media...', contexts: ['image', 'video'] });
+            await createMenuAsync(chromeApi, { id: 'save-media-tg-parent', title: 'Send Image...', contexts: ['image'] });
 
             for (const chat of chats) {
                 await createMenuAsync(chromeApi, { id: `save-text-tg_${chat.id}`, parentId: 'save-text-tg-parent', title: chat.name, contexts: ['selection'] });
                 await createMenuAsync(chromeApi, { id: `save-page-tg_${chat.id}`, parentId: 'save-page-tg-parent', title: chat.name, contexts: ['page'] });
-                await createMenuAsync(chromeApi, { id: `save-media-tg_${chat.id}`, parentId: 'save-media-tg-parent', title: chat.name, contexts: ['image', 'video'] });
+                await createMenuAsync(chromeApi, { id: `save-media-tg_${chat.id}`, parentId: 'save-media-tg-parent', title: chat.name, contexts: ['image'] });
             }
         });
 
@@ -101,7 +101,6 @@ export function createContextMenuManager({
 
         if (action === 'save-media-tg') {
             const srcUrl = info.srcUrl || '';
-            const mediaType = info.mediaType === MEDIA_TYPES.VIDEO ? MEDIA_TYPES.VIDEO : MEDIA_TYPES.IMAGE;
 
             if (srcUrl.startsWith('http://') || srcUrl.startsWith('https://')) {
                 const settings = await settingsStore.load();
@@ -110,13 +109,13 @@ export function createContextMenuManager({
                     botToken: settings.botToken,
                     chatId: targetChatId,
                     imageUrl: srcUrl,
-                    mediaType,
+                    mediaType: MEDIA_TYPES.IMAGE,
                     savedChats: settings.chats,
                     fetchFn
                 });
                 if (result.success) {
                     await proxyManager.clearLastError();
-                    await notifyTab(tabId, `${mediaType === 'video' ? 'Video' : 'Image'} sent!`, 'success');
+                    await notifyTab(tabId, 'Image sent!', 'success');
                 } else {
                     await notifyTab(tabId, `Failed: ${result.error}`, 'error');
                 }
@@ -127,7 +126,7 @@ export function createContextMenuManager({
                 chromeApi.tabs.sendMessage(tabId, {
                     action: ACTIONS.SEND_MEDIA_URL,
                     url: srcUrl,
-                    mediaType,
+                    mediaType: MEDIA_TYPES.IMAGE,
                     chatId
                 }).catch(() => {});
             }

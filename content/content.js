@@ -1,6 +1,5 @@
 ((ns) => {
     const MAX_LOCAL_IMAGE_BYTES = 10 * 1024 * 1024;
-    const MAX_LOCAL_VIDEO_BYTES = 50 * 1024 * 1024;
 
     const SHADOW_STYLES = `
         :host {
@@ -251,7 +250,7 @@
             menuController.close();
         }
         const t = e.target;
-        if (t && t.tagName !== 'IMG' && t.tagName !== 'VIDEO') {
+        if (t && t.tagName !== 'IMG') {
             overlay.hide();
             detector.clearActive();
         }
@@ -272,18 +271,17 @@
         }, 2500);
     }
 
-    async function readLocalMediaAsDataUrl(url, mediaType) {
-        const maxBytes = mediaType === 'video' ? MAX_LOCAL_VIDEO_BYTES : MAX_LOCAL_IMAGE_BYTES;
+    async function readLocalMediaAsDataUrl(url) {
         const res = await fetch(url);
         const blob = await res.blob();
-        if (blob.size === 0) throw new Error('Local media is empty');
-        if (blob.size > maxBytes) {
-            throw new Error(`Local media exceeds ${Math.round(maxBytes / (1024 * 1024))} MB limit`);
+        if (blob.size === 0) throw new Error('Local image is empty');
+        if (blob.size > MAX_LOCAL_IMAGE_BYTES) {
+            throw new Error(`Local image exceeds ${Math.round(MAX_LOCAL_IMAGE_BYTES / (1024 * 1024))} MB limit`);
         }
         return new Promise((resolve, reject) => {
             const r = new FileReader();
             r.onloadend = () => resolve(r.result);
-            r.onerror = () => reject(new Error('Failed to read local media'));
+            r.onerror = () => reject(new Error('Failed to read local image'));
             r.readAsDataURL(blob);
         });
     }
@@ -298,7 +296,7 @@
             const resolved = preResolved || ns.imageResolver.resolveMedia(img);
             if (!resolved || !resolved.ok) {
                 finalizeState(img, 'failed');
-                notifier.show(resolved?.error || 'Could not resolve media URL', 'error');
+                notifier.show(resolved?.error || 'Could not resolve image URL', 'error');
                 return;
             }
 
@@ -309,13 +307,13 @@
 
             const payload = {
                 chatId,
-                mediaType: resolved.mediaType,
+                mediaType: 'image',
                 width: resolved.naturalWidth || 0,
                 height: resolved.naturalHeight || 0
             };
 
             if (resolved.isLocalData) {
-                payload.mediaData = await readLocalMediaAsDataUrl(resolved.url, resolved.mediaType);
+                payload.mediaData = await readLocalMediaAsDataUrl(resolved.url);
             } else {
                 payload.imageUrl = resolved.url;
             }
@@ -334,7 +332,7 @@
             );
         } catch (err) {
             finalizeState(img, 'failed');
-            notifier.show(err?.message || 'Failed to send media', 'error');
+            notifier.show(err?.message || 'Failed to send image', 'error');
         }
     }
 
@@ -356,14 +354,13 @@
                 sendImage(el, targetChatId);
             }
         } else if (req.action === 'sendMediaUrl' && req.url) {
-            const isVideo = req.mediaType === 'video';
             sendImage(
-                { tagName: isVideo ? 'VIDEO' : 'IMG', currentSrc: req.url, src: req.url },
+                { tagName: 'IMG', currentSrc: req.url, src: req.url },
                 req.chatId || config.defaultChatId || (config.chats[0]?.id ?? null),
                 {
                     ok: true,
                     url: req.url,
-                    mediaType: isVideo ? 'video' : 'image',
+                    mediaType: 'image',
                     source: 'contextMenu',
                     isOriginal: false,
                     isLocalData: req.url.startsWith('blob:') || req.url.startsWith('data:'),

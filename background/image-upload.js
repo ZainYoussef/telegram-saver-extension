@@ -3,7 +3,6 @@ import {
     FETCH_TIMEOUT_MS,
     MAX_MULTIPART_PHOTO_BYTES,
     MAX_REDIRECTS,
-    MAX_VIDEO_FALLBACK_BYTES,
     MEDIA_TYPES
 } from '../shared/constants.js';
 import {
@@ -220,14 +219,10 @@ export async function uploadMedia({
         return { success: false, errorCode: ERROR_CODES.INVALID_CHAT, error: chatCheck.error };
     }
 
-    const isVideo = mediaType === MEDIA_TYPES.VIDEO;
-    const maxBytes = isVideo ? MAX_VIDEO_FALLBACK_BYTES : MAX_MULTIPART_PHOTO_BYTES;
-
-    if (!isVideo) {
-        const dimCheck = validatePhotoDimensions(width, height);
-        if (!dimCheck.ok) {
-            return { success: false, errorCode: ERROR_CODES.INVALID_DIMENSIONS, error: dimCheck.error };
-        }
+    const maxBytes = MAX_MULTIPART_PHOTO_BYTES;
+    const dimCheck = validatePhotoDimensions(width, height);
+    if (!dimCheck.ok) {
+        return { success: false, errorCode: ERROR_CODES.INVALID_DIMENSIONS, error: dimCheck.error };
     }
 
     if (mediaData) {

@@ -119,31 +119,23 @@ export async function sendMessage(botToken, { chatId, text, disableWebPagePrevie
     );
 }
 
-export async function sendMediaByUrl(botToken, { chatId, mediaUrl, mediaType = MEDIA_TYPES.IMAGE }, opts = {}) {
-    const isVideo = mediaType === MEDIA_TYPES.VIDEO;
-    const method = isVideo ? 'sendDocument' : 'sendPhoto';
-    const field = isVideo ? 'document' : 'photo';
-
+export async function sendMediaByUrl(botToken, { chatId, mediaUrl }, opts = {}) {
     return callTelegramJson(
         botToken,
-        method,
+        'sendPhoto',
         {
             chat_id: chatId,
-            [field]: mediaUrl
+            photo: mediaUrl
         },
         { ...opts, keepalive: true }
     );
 }
 
-export async function sendMediaMultipart(botToken, { chatId, blob, filename, mediaType = MEDIA_TYPES.IMAGE }, opts = {}) {
-    const isVideo = mediaType === MEDIA_TYPES.VIDEO;
-    const method = isVideo ? 'sendDocument' : 'sendPhoto';
-    const field = isVideo ? 'document' : 'photo';
-
+export async function sendMediaMultipart(botToken, { chatId, blob, filename }, opts = {}) {
     const formData = new FormData();
     formData.append('chat_id', chatId);
-    formData.append(field, blob, filename || (isVideo ? 'video.mp4' : 'image.jpg'));
+    formData.append('photo', blob, filename || 'image.jpg');
 
-    return callTelegramMultipart(botToken, method, formData, opts);
+    return callTelegramMultipart(botToken, 'sendPhoto', formData, opts);
 }
 

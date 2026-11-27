@@ -113,14 +113,13 @@ export function createMessageHandler({
 
                     const payload = request.payload || request;
                     const targetChatId = payload.chatId || settings.defaultChatId || settings.chats[0].id;
-                    const mediaType = payload.mediaType === MEDIA_TYPES.VIDEO ? MEDIA_TYPES.VIDEO : MEDIA_TYPES.IMAGE;
 
                     const result = await uploadMedia({
                         botToken: settings.botToken,
                         chatId: targetChatId,
                         imageUrl: payload.imageUrl || null,
                         mediaData: payload.mediaData || null,
-                        mediaType,
+                        mediaType: MEDIA_TYPES.IMAGE,
                         width: payload.width || 0,
                         height: payload.height || 0,
                         savedChats: settings.chats,
@@ -129,9 +128,8 @@ export function createMessageHandler({
 
                     if (result.success) {
                         await proxyManager.clearLastError();
-                        const label = mediaType === MEDIA_TYPES.VIDEO ? 'Video' : 'Image';
                         const suffix = result.method === 'direct' ? ' (Direct)' : (result.method === 'multipart_fallback' ? ' (Fallback)' : '');
-                        await notifyTab(senderTabId, `${label} sent${suffix}!`, 'success');
+                        await notifyTab(senderTabId, `Image sent${suffix}!`, 'success');
                         return {
                             success: true,
                             requestId,

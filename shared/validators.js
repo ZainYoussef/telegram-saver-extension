@@ -177,16 +177,12 @@ export function detectImageFormat(bytes) {
     return { valid: false, reason: 'Unsupported or unrecognized image format (only JPEG, PNG, GIF, WebP are supported)' };
 }
 
-export function validateImageBytes(arrayBuffer, { maxBytes = MAX_MULTIPART_PHOTO_BYTES, mediaType = 'image' } = {}) {
+export function validateImageBytes(arrayBuffer, { maxBytes = MAX_MULTIPART_PHOTO_BYTES } = {}) {
     if (!arrayBuffer || arrayBuffer.byteLength === 0) {
         return { ok: false, error: 'Downloaded media is empty' };
     }
     if (arrayBuffer.byteLength > maxBytes) {
         return { ok: false, error: `Media exceeds maximum allowed size (${Math.round(maxBytes / (1024 * 1024))} MB)` };
-    }
-
-    if (mediaType === 'video') {
-        return { ok: true, mime: 'video/mp4', ext: 'mp4', byteLength: arrayBuffer.byteLength };
     }
 
     const bytes = new Uint8Array(arrayBuffer);

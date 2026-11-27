@@ -89,11 +89,9 @@ test('resolveMedia prefers data-original and large srcset candidates and rejects
     assert.equal(resolveMedia(badImg).ok, false);
 });
 
-test('resolveMedia preserves best-effort VIDEO resolution', () => {
+test('resolveMedia rejects non-IMG elements such as VIDEO', () => {
     const vid = makeImg({ tagName: 'VIDEO', currentSrc: 'https://example.com/clip.mp4' });
     const res = resolveMedia(vid, { baseUri: 'https://example.com/', hostname: 'example.com' });
-    assert.equal(res.ok, true);
-    assert.equal(res.mediaType, 'video');
-    assert.equal(res.url, 'https://example.com/clip.mp4');
+    assert.equal(res.ok, false);
 });
 

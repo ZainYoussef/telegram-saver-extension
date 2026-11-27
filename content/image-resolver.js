@@ -75,20 +75,8 @@
         const hostname = options.hostname || (typeof window !== 'undefined' ? window.location.hostname : '');
         const tag = element.tagName ? element.tagName.toUpperCase() : 'IMG';
 
-        if (tag === 'VIDEO') {
-            const rawVideo = element.currentSrc || element.src || '';
-            const norm = normalizeUrl(rawVideo, baseUri);
-            if (!norm) return { ok: false, error: 'Invalid or missing video URL' };
-            return {
-                ok: true,
-                url: norm.url,
-                mediaType: 'video',
-                source: element.currentSrc ? 'currentSrc' : 'src',
-                isOriginal: false,
-                isLocalData: norm.isLocalData,
-                naturalWidth: element.videoWidth || 0,
-                naturalHeight: element.videoHeight || 0
-            };
+        if (tag !== 'IMG') {
+            return { ok: false, error: 'Only images are supported' };
         }
 
         const currentRaw = element.currentSrc || '';

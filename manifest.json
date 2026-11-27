@@ -34,7 +34,7 @@
         "default": "Ctrl+Shift+S",
         "mac": "Command+Shift+S"
       },
-      "description": "Send hovered image/video to Telegram"
+      "description": "Send hovered image to Telegram"
     }
   },
   "background": {

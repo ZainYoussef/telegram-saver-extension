@@ -9,14 +9,12 @@ export const UPLOAD_STATES = Object.freeze({
 });
 
 export const MEDIA_TYPES = Object.freeze({
-    IMAGE: 'image',
-    VIDEO: 'video'
+    IMAGE: 'image'
 });
 
 // Telegram Bot API limits for sendPhoto
 export const MAX_DIRECT_PHOTO_BYTES = 5 * 1024 * 1024;     // 5 MB
 export const MAX_MULTIPART_PHOTO_BYTES = 10 * 1024 * 1024; // 10 MB
-export const MAX_VIDEO_FALLBACK_BYTES = 50 * 1024 * 1024;  // 50 MB (best-effort secondary)
 
 export const MAX_PHOTO_DIMENSION_SUM = 10000;
 export const MAX_PHOTO_ASPECT_RATIO = 20;
