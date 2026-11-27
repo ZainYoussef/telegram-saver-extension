@@ -1,161 +1,315 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-  <title>Telegram Saver Settings</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 16px;
-      width: 300px;
-      margin: 0;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Saver Settings</title>
+    <link rel="preconnect" href="https://api.telegram.org">
+    <style>
+        :root {
+            --bg-color: #f7f8f9;
+            --panel-bg: #ffffff;
+            --border: #e1e4e8;
+            --text-main: #24292e;
+            --text-secondary: #586069;
+            --input-bg: #fafbfc;
+            --input-border: #e1e4e8;
+            --accent: #0366d6;
+            --accent-hover: #005cc5;
+            --danger: #cb2431;
+            --success: #2ea043;
+            --radius-lg: 6px;
+            --radius-md: 4px;
+        }
 
-    h2 {
-      font-size: 16px;
-      margin-top: 0;
-      margin-bottom: 15px;
-      color: #333;
-    }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #0d1117;
+                --panel-bg: #161b22;
+                --border: #30363d;
+                --text-main: #c9d1d9;
+                --text-secondary: #8b949e;
+                --input-bg: #0d1117;
+                --input-border: #30363d;
+                --accent: #58a6ff;
+                --accent-hover: #79c0ff;
+            }
+        }
 
-    label {
-      display: block;
-      margin-top: 10px;
-      font-weight: 600;
-      font-size: 13px;
-      color: #444;
-    }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            width: 320px;
+            background: var(--bg-color);
+            color: var(--text-main);
+            box-sizing: border-box;
+        }
 
-    input {
-      width: 100%;
-      padding: 8px;
-      margin-top: 6px;
-      box-sizing: border-box;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      font-size: 13px;
-    }
+        .container {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
 
-    input:focus {
-      border-color: #0088cc;
-      outline: none;
-      box-shadow: 0 0 0 2px rgba(0, 136, 204, 0.2);
-    }
+        h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 0 2px 0;
+        }
 
-    button {
-      margin-top: 16px;
-      padding: 10px;
-      background: #0088cc;
-      color: white;
-      border: none;
-      cursor: pointer;
-      border-radius: 6px;
-      width: 100%;
-      font-weight: bold;
-      font-size: 14px;
-      transition: background 0.2s;
-    }
+        .section {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
 
-    button:hover {
-      background: #0077b3;
-    }
+        label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
 
-    button.secondary {
-      background: #f0f2f5;
-      color: #333;
-      margin-top: 8px;
-      font-weight: 500;
-    }
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid var(--input-border);
+            border-radius: var(--radius-md);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 13px;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
 
-    button.secondary:hover {
-      background: #e4e6e9;
-    }
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(3, 102, 214, 0.3);
+            background: var(--panel-bg);
+        }
 
-    .chat-entry {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-      margin-bottom: 8px;
-      position: relative;
-    }
+        .chats-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
 
-    .chat-inputs {
-      flex-grow: 1;
-    }
+        .chat-entry {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            opacity: 1;
+            transition: opacity 0.15s ease;
+        }
 
-    .chat-entry input {
-      margin-top: 0;
-      margin-bottom: 6px;
-    }
+        .chat-entry.removing {
+            opacity: 0;
+            pointer-events: none;
+        }
 
-    .remove-chat {
-      background: none;
-      color: #dc3545;
-      width: auto;
-      padding: 4px 8px;
-      margin: 0;
-      font-size: 12px;
-      height: 32px;
-      flex-shrink: 0;
-      align-self: center;
-    }
+        .chat-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex-grow: 1;
+        }
 
-    .remove-chat:hover {
-      background: #ffebeb;
-    }
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            width: 26px;
+            height: 26px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
 
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 12px;
-      padding: 8px 0;
-      border-top: 1px solid #eee;
-      border-bottom: 1px solid #eee;
-    }
+        .icon-btn:hover {
+            background: rgba(203, 36, 49, 0.1);
+            color: var(--danger);
+        }
 
-    .toggle-row label {
-      margin: 0;
-      font-weight: normal;
-    }
+        .btn {
+            padding: 6px 12px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
 
-    #status {
-      margin-top: 12px;
-      color: #2e8b57;
-      font-size: 13px;
-      text-align: center;
-      font-weight: 500;
-      height: 16px;
-    }
-  </style>
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-main);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--input-bg);
+        }
+
+        /* Toggle Switch */
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 0;
+        }
+
+        .toggle-row label {
+            font-size: 13px;
+            color: var(--text-main);
+            margin: 0;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 32px;
+            height: 18px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border);
+            transition: .2s ease;
+            border-radius: 18px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .2s ease;
+            border-radius: 50%;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(14px);
+        }
+
+        .status {
+            font-size: 12px;
+            text-align: center;
+            font-weight: 500;
+            height: 16px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .status.show {
+            opacity: 1;
+        }
+
+        .status.success { color: var(--success); }
+        .status.error { color: var(--danger); }
+        
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 4px 0;
+        }
+    </style>
 </head>
-
 <body>
-  <h2>Telegram Settings</h2>
-  <label>Bot Token:</label>
-  <input type="text" id="botToken" placeholder="123456:ABC-DEF1234ghIkl">
+    <div class="container">
+        <div>
+            <h2>Telegram Saver</h2>
+            <label>Settings & Preferences</label>
+        </div>
 
-  <div style="display:flex; justify-content:space-between; align-items:end; margin-top: 10px; margin-bottom: 8px;">
-    <label style="margin-top:0;">Your Chats:</label>
-  </div>
+        <div class="section">
+            <label for="botToken">Bot Token</label>
+            <input type="text" id="botToken" placeholder="123456:ABC-DEF1234ghIkl" autocomplete="off">
+        </div>
 
-  <div id="chatsContainer">
-    <!-- Chat inputs injected here -->
-  </div>
-  <button id="addChatBtn" class="secondary">+ Add Chat</button>
+        <div class="divider"></div>
 
-  <div class="toggle-row">
-    <label for="askBeforeSend">Ask before sending image?</label>
-    <input type="checkbox" id="askBeforeSend" style="width: auto; margin:0; cursor:pointer;">
-  </div>
+        <div class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label>Your Chats</label>
+            </div>
+            <div id="chatsContainer" class="chats-list">
+                <!-- Chat inputs injected here -->
+            </div>
+            <button id="addChatBtn" class="btn btn-secondary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Add Destination
+            </button>
+        </div>
 
-  <label>Min Image Size (px):</label>
-  <input type="number" id="minSize" placeholder="100" value="100" min="10">
+        <div class="divider"></div>
 
-  <button id="saveBtn">Save Settings</button>
-  <div id="status"></div>
+        <div class="toggle-row">
+            <label for="askBeforeSend">Ask before sending</label>
+            <label class="switch">
+                <input type="checkbox" id="askBeforeSend">
+                <span class="slider"></span>
+            </label>
+        </div>
 
-  <script src="options.js"></script>
+        <div class="section">
+            <label for="minSize">Min Image Size (px)</label>
+            <input type="number" id="minSize" placeholder="100" value="100" min="10">
+        </div>
+
+        <button id="saveBtn" class="btn btn-primary">Save Changes</button>
+        <div id="status" class="status"></div>
+    </div>
+
+    <script src="options.js"></script>
 </body>
-
 </html>

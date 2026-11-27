@@ -10,7 +10,8 @@
   },
   "permissions": [
     "storage",
-    "contextMenus"
+    "contextMenus",
+    "offscreen"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -23,6 +24,15 @@
       "128": "icon-128.png"
     }
   },
+  "commands": {
+    "send_hovered_image": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+S",
+        "mac": "Command+Shift+S"
+      },
+      "description": "Send hovered image/video to Telegram"
+    }
+  },
   "background": {
     "service_worker": "background.js"
   },
@@ -30,6 +40,9 @@
     {
       "matches": [
         "<all_urls>"
+      ],
+      "css": [
+        "content.css"
       ],
       "js": [
         "content.js"
