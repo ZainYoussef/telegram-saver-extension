@@ -11,18 +11,22 @@
   "permissions": [
     "storage",
     "contextMenus",
-    "offscreen"
+    "proxy"
   ],
   "host_permissions": [
     "<all_urls>"
   ],
   "action": {
-    "default_popup": "options.html",
+    "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icon-16.png",
       "48": "icon-48.png",
       "128": "icon-128.png"
     }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
   },
   "commands": {
     "send_hovered_image": {
@@ -34,18 +38,22 @@
     }
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background/service-worker.js",
+    "type": "module"
   },
   "content_scripts": [
     {
       "matches": [
         "<all_urls>"
       ],
-      "css": [
-        "content.css"
-      ],
       "js": [
-        "content.js"
+        "content/provider-adapters.js",
+        "content/image-resolver.js",
+        "content/notification-controller.js",
+        "content/overlay-controller.js",
+        "content/destination-menu.js",
+        "content/image-detector.js",
+        "content/content.js"
       ]
     }
   ]

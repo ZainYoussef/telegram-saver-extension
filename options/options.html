@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Saver — Settings</title>
+    <link rel="stylesheet" href="../shared/tokens.css">
+    <link rel="stylesheet" href="options.css">
+</head>
+<body>
+    <div class="page">
+        <header class="page-header">
+            <div>
+                <h1 class="page-title">Settings</h1>
+                <p class="page-subtitle">Telegram Saver configuration</p>
+            </div>
+            <button id="saveAllBtn" type="button" class="btn btn-primary">Save Changes</button>
+        </header>
+
+        <div id="globalStatus" class="status-banner" role="status" aria-live="polite"></div>
+
+        <!-- 01 — Telegram connection -->
+        <section class="card" aria-labelledby="sec-telegram">
+            <div class="card-head">
+                <div>
+                    <span class="section-index">01</span>
+                    <h2 id="sec-telegram" class="card-title">Telegram connection</h2>
+                </div>
+                <span id="tokenStatusBadge" class="badge badge-neutral">Not tested</span>
+            </div>
+
+            <div class="field">
+                <label class="field-label" for="botToken">Bot token</label>
+                <div class="token-row">
+                    <input id="botToken" class="input" type="password" placeholder="123456:ABC-DEF1234ghIkl" autocomplete="off">
+                    <button id="toggleTokenBtn" type="button" class="btn btn-secondary">Show</button>
+                </div>
+                <p id="tokenHint" class="field-hint">Validated via Telegram's <code>getMe</code> endpoint when saving. Your existing token is preserved if a new token fails validation.</p>
+            </div>
+        </section>
+
+        <!-- 02 — Proxy routing -->
+        <section class="card" aria-labelledby="sec-proxy">
+            <div class="card-head">
+                <div>
+                    <span class="section-index">02</span>
+                    <h2 id="sec-proxy" class="card-title">Proxy routing</h2>
+                </div>
+                <span id="proxyStatusBadge" class="badge badge-neutral">Checking…</span>
+            </div>
+
+            <p class="card-desc">
+                Optionally route Telegram API traffic (<code>telegram.org</code> and <code>*.telegram.org</code>) through a local proxy service. All other websites use a direct connection. Telegram Saver does not start the proxy service itself.
+            </p>
+
+            <label class="checkbox-row" for="proxyEnabled">
+                <input id="proxyEnabled" type="checkbox">
+                <span>
+                    <strong>Enable Telegram-only proxy routing</strong>
+                    <small>Turn this on if Telegram is blocked on your network and you are running a local proxy (such as Cloudflare WARP, Tor, or V2Ray).</small>
+                </span>
+            </label>
+
+            <div id="proxyEndpointFields" class="token-row">
+                <select id="proxyScheme" class="input" style="max-width: 130px;">
+                    <option value="SOCKS5">SOCKS5</option>
+                    <option value="PROXY">HTTP</option>
+                </select>
+                <input id="proxyHost" class="input" type="text" placeholder="127.0.0.1" value="127.0.0.1">
+                <input id="proxyPort" class="input input-sm" type="number" min="1" max="65535" placeholder="40000" value="40000">
+            </div>
+
+            <div class="kv-grid">
+                <div class="kv-item">
+                    <span class="kv-label">Proxy type</span>
+                    <span id="proxyTypeText" class="kv-value">SOCKS5</span>
+                </div>
+                <div class="kv-item">
+                    <span class="kv-label">Endpoint</span>
+                    <span id="proxyEndpointText" class="kv-value"><code>127.0.0.1:40000</code></span>
+                </div>
+                <div class="kv-item">
+                    <span class="kv-label">Routing</span>
+                    <span id="proxyRoutingText" class="kv-value">—</span>
+                </div>
+                <div class="kv-item">
+                    <span class="kv-label">Telegram API</span>
+                    <span id="telegramReachText" class="kv-value">Not tested</span>
+                </div>
+            </div>
+
+            <p id="proxyDiagnostic" class="diagnostic hidden"></p>
+
+            <details class="advanced-box">
+                <summary>Advanced</summary>
+                <label class="checkbox-row" for="allowDirectFallback">
+                    <input id="allowDirectFallback" type="checkbox" checked>
+                    <span>
+                        <strong>Allow direct fallback</strong>
+                        <small>Includes <code>DIRECT</code> in the PAC rule when the local SOCKS5 proxy is unavailable. Note: Chrome may still fall back on certain non-fatal proxy errors.</small>
+                    </span>
+                </label>
+            </details>
+
+            <div class="card-actions">
+                <button id="testConnectionBtn" type="button" class="btn btn-secondary">Test Telegram connection</button>
+            </div>
+        </section>
+
+        <!-- 03 — Destinations -->
+        <section class="card" aria-labelledby="sec-destinations">
+            <div class="card-head">
+                <div>
+                    <span class="section-index">03</span>
+                    <h2 id="sec-destinations" class="card-title">Destinations</h2>
+                </div>
+                <button id="addChatBtn" type="button" class="btn btn-secondary">Add destination</button>
+            </div>
+
+            <div id="chatsEmptyState" class="empty-state hidden">
+                No destinations added yet. Click <strong>Add destination</strong> to configure a Telegram chat or channel ID.
+            </div>
+            <div id="chatsContainer" class="chats-list"></div>
+        </section>
+
+        <!-- 04 — Saving preferences -->
+        <section class="card" aria-labelledby="sec-prefs">
+            <div class="card-head">
+                <div>
+                    <span class="section-index">04</span>
+                    <h2 id="sec-prefs" class="card-title">Saving preferences</h2>
+                </div>
+            </div>
+
+            <label class="checkbox-row" for="askBeforeSend">
+                <input id="askBeforeSend" type="checkbox">
+                <span>
+                    <strong>Choose destination before sending</strong>
+                    <small>Show a destination picker when clicking Save and multiple destinations are configured.</small>
+                </span>
+            </label>
+
+            <div class="field">
+                <label class="field-label" for="minSize">Minimum image dimensions (px)</label>
+                <input id="minSize" class="input input-sm" type="number" min="10" step="1" value="100">
+                <p id="minSizeHint" class="field-hint">Applies to both rendered width and height. Smaller images will not show the hover button.</p>
+            </div>
+        </section>
+
+        <!-- 05 — About -->
+        <section class="card" aria-labelledby="sec-about">
+            <div class="card-head">
+                <div>
+                    <span class="section-index">05</span>
+                    <h2 id="sec-about" class="card-title">About</h2>
+                </div>
+                <span id="versionLabel" class="kv-value">v1.0</span>
+            </div>
+            <p class="card-desc">
+                <strong>Privacy &amp; Permissions:</strong> Your bot token and destination IDs stay in local extension storage restricted to trusted extension contexts. Direct URL uploads ask Telegram's servers to fetch the image URL; fallback uploads fetch the image through your browser and upload it directly to <code>api.telegram.org</code> via your configured SOCKS5 proxy.
+            </p>
+        </section>
+    </div>
+
+    <script type="module" src="options.js"></script>
+</body>
+</html>
+

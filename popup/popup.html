@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Saver</title>
+    <link rel="stylesheet" href="../shared/tokens.css">
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <main class="popup">
+        <header class="popup-header">
+            <h1 class="popup-title">Telegram Saver</h1>
+            <span class="popup-subtitle">Image-first capture</span>
+        </header>
+
+        <section class="status-card" aria-label="Connectivity status">
+            <div class="status-row">
+                <span class="status-label">Telegram</span>
+                <span id="telegramBadge" class="badge badge-neutral">Checking…</span>
+            </div>
+            <div class="status-row">
+                <span class="status-label">Proxy routing</span>
+                <span id="proxyBadge" class="badge badge-neutral">Checking…</span>
+            </div>
+        </section>
+
+        <section class="field-group">
+            <label class="field-label" for="defaultDestination">Default destination</label>
+            <select id="defaultDestination" class="select-input">
+                <option value="">No destinations configured</option>
+            </select>
+            <p id="destinationStatus" class="hint" aria-live="polite"></p>
+        </section>
+
+        <section class="usage-card">
+            <p class="usage-title">Save images from any webpage</p>
+            <p class="usage-desc">Hover over an image and click <strong>Save</strong>, or press <kbd>Ctrl+Shift+S</kbd>.</p>
+        </section>
+
+        <button id="openOptionsBtn" type="button" class="btn-primary">Manage settings</button>
+    </main>
+    <script type="module" src="popup.js"></script>
+</body>
+</html>
+
